@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Predict Baby Weight</title>
+  <style>
+    body{
+      margin:0;
+      padding:0;
+      font-family: Arial, sans-serif;
+      background:#f5f7fa;
+      color:#333;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+    }
+
+    .container{
+      background:#fff;
+      padding:30px 40px;
+      border-radius:10px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+      max-width:500px;
+      width:100%;
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:25px;
+      font-size:22px;
+      color:#444;
+    }
+
+    form{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    label{
+      font-size:14px;
+      margin-bottom:5px;
+      color:#555;
+    }
+
+    input[type=number]{
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      font-size:14px;
+      width:100%;
+    }
+
+    button{
+      padding:12px;
+      background:#4a90e2;
+      border:none;
+      color:#fff;
+      font-size:15px;
+      border-radius:6px;
+      cursor:pointer;
+      transition:background 0.2s ease;
+    }
+
+    button:hover{
+      background:#357ab7;
+    }
+
+    .result{
+      margin-top:20px;
+      padding:12px;
+      border-radius:6px;
+      background:#f0f4f8;
+      text-align:center;
+      font-weight:600;
+      color:#333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Predict Baby Weight</h1>
+    <form id="predictForm" onsubmit="return false;">
+      <div>
+        <label for="gestation">Gestation (weeks)</label>
+        <input id="gestation" name="gestation" type="number" placeholder="e.g. 39" required>
+      </div>
+
+      <div>
+        <label for="parity">Parity (previous births)</label>
+        <input id="parity" name="parity" type="number" placeholder="0">
+      </div>
+
+      <div>
+        <label for="age">Mother's age (years)</label>
+        <input id="age" name="age" type="number" placeholder="e.g. 28">
+      </div>
+
+      <div>
+        <label for="height">Height (cm)</label>
+        <input id="height" name="height" type="number" placeholder="e.g. 160">
+      </div>
+
+      <div>
+        <label for="weight">Weight (kg)</label>
+        <input id="weight" name="weight" type="number" placeholder="e.g. 65">
+      </div>
+
+      <div>
+        <label for="smoke">Smoke (0 = no, 1 = yes)</label>
+        <input id="smoke" name="smoke" type="number" placeholder="0">
+      </div>
+
+      <button id="predictBtn" type="button">Check Baby Weight</button>
+    </form>
+
+    <div id="output" class="result" hidden>
+      <span id="predictedWeight">—</span>
+    </div>
+  </div>
+
+  <script>
+    function predictBabyWeight({gestation, parity, age, height, weight, smoke}){
+      let base = 2500;
+      let pred = base
+        + (gestation - 37) * 120
+        + (weight - 60) * 8
+        + (height - 160) * 2
+        + parity * 40
+        - smoke * 200;
+      pred += (age - 30) * -3;
+      pred = Math.max(800, Math.min(5000, pred));
+      return Math.round(pred);
+    }
+
+    const form = document.getElementById('predictForm');
+    const out = document.getElementById('output');
+    const predictedWeightEl = document.getElementById('predictedWeight');
+
+    document.getElementById('predictBtn').addEventListener('click', ()=>{
+      const data = {
+        gestation: parseFloat(document.getElementById('gestation').value || 0),
+        parity: parseFloat(document.getElementById('parity').value || 0),
+        age: parseFloat(document.getElementById('age').value || 0),
+        height: parseFloat(document.getElementById('height').value || 0),
+        weight: parseFloat(document.getElementById('weight').value || 0),
+        smoke: parseFloat(document.getElementById('smoke').value || 0)
+      };
+
+      if(!data.gestation){
+        alert('Please enter gestation in weeks.');
+        return;
+      }
+
+      const grams = predictBabyWeight(data);
+      const kg = (grams/1000).toFixed(2) + ' kg (' + grams + ' g)';
+      predictedWeightEl.textContent = kg;
+      out.hidden = false;
+    });
+  </script>
+</body>
+</html>
